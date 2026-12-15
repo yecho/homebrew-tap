@@ -39,9 +39,11 @@ class Openlogi < Formula
 
     # The .app skeleton: Info.plist from the desktop crate's manifest plus the
     # GUI binary. Identical to what `cargo xtask macos bundle` runs here.
+    # cargo bundle has no --manifest-path, so we run it from the crate dir.
     with_env("CARGO_BUNDLE_SKIP_BUILD" => "1") do
-      system "cargo", "bundle", "--release", "--format", "osx",
-             "--manifest-path", "crates/openlogi-desktop/Cargo.toml"
+      Dir.chdir("crates/openlogi-desktop") do
+        system "cargo", "bundle", "--release", "--format", "osx"
+      end
     end
 
     app = buildpath/"target/release/bundle/osx/OpenLogi.app"
