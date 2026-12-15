@@ -18,15 +18,15 @@ class Openlogi < Formula
   sha256 "cb4541ff0a454a501bf1235ff23d555a59dcc5606846c9613cd0ded7a7019d75"
   license "MIT"
 
-  # Full Xcode (with the Metal Toolchain component) is required: the GUI
-  # compiles GPUI's Metal shaders, and the icon step needs Xcode 26+'s actool.
-  # Command Line Tools alone are not enough.
-  depends_on xcode: :build
-
   # `cargo xtask macos bundle` shells out to `cargo bundle` (cargo-bundle) to
   # wrap the GUI binary; without it on PATH the bundler installs it itself,
   # which needs a writable cargo home. A declared dependency avoids that.
   depends_on "cargo-bundle" => :build
+
+  # Full Xcode (with the Metal Toolchain component) is required: the GUI
+  # compiles GPUI's Metal shaders, and the icon step needs Xcode 26+'s actool.
+  # Command Line Tools alone are not enough.
+  depends_on xcode: :build
 
   depends_on macos: :ventura
 
