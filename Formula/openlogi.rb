@@ -135,19 +135,19 @@ class Openlogi < Formula
   # the unload commands fail silently.
   def disable_competing_logitech_software
     # Logi Options+ (lghub_agent, logioptionsd, etc.)
-    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchDaemons/com.logitech.GHUB.agent.plist"], print_stderr: false
-    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchAgents/com.logitech.GHUB.plist"], print_stderr: false
-    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchDaemons/com.logitech.logioptions.plist"], print_stderr: false
-    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchAgents/com.logitech.logioptions.plist"], print_stderr: false
+    system "/bin/launchctl", "unload", "-w", "/Library/LaunchDaemons/com.logitech.GHUB.agent.plist"
+    system "/bin/launchctl", "unload", "-w", "/Library/LaunchAgents/com.logitech.GHUB.plist"
+    system "/bin/launchctl", "unload", "-w", "/Library/LaunchDaemons/com.logitech.logioptions.plist"
+    system "/bin/launchctl", "unload", "-w", "/Library/LaunchAgents/com.logitech.logioptions.plist"
 
     # G HUB (lghub, lghub_agent)
-    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchAgents/com.logitech.ghub.plist"], print_stderr: false
-    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchDaemons/com.logitech.ghub.plist"], print_stderr: false
+    system "/bin/launchctl", "unload", "-w", "/Library/LaunchAgents/com.logitech.ghub.plist"
+    system "/bin/launchctl", "unload", "-w", "/Library/LaunchDaemons/com.logitech.ghub.plist"
 
     # Kill any running processes (best-effort).
-    system_command "/usr/bin/pkill", args: ["-f", "lghub"], print_stderr: false
-    system_command "/usr/bin/pkill", args: ["-f", "logioptions"], print_stderr: false
-    system_command "/usr/bin/pkill", args: ["-f", "Logi\ Options"], print_stderr: false
+    system "/usr/bin/pkill", "-f", "lghub"
+    system "/usr/bin/pkill", "-f", "logioptions"
+    system "/usr/bin/pkill", "-f", "Logi Options"
   end
 
   def embed_helper(contents, name, executable, bundle_id)
