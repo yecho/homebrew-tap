@@ -183,6 +183,52 @@ class Openlogi < Formula
     XML
   end
 
+  def post_install
+    # Install the agent's LaunchAgent plist with absolute paths and bootstrap it.
+    # The GUI will register via SMAppService on first launch (which uses the
+    # bundle-relative BundleProgram), but we need the agent running now.
+    app_path = prefix/"Applications/OpenLogi.app"
+    agent_binary = app_path/"Contents/Library/LoginItems/OpenLogi Agent.app/Contents/MacOS/openlogi-agent"
+    
+    return unless agent_binary.exist?
+    
+    launch_agents = Dir.home/"Library/LaunchAgents"
+    mkdir_p launch_agents
+    
+    (launch_agents/"org.openlogi.agent.service.plist").write <<~XML
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTD/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>org.openlogi.agent.service</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>#{agent_binary}</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <dict>
+          <key>SuccessfulExit</key>
+          <false/>
+        </dict>
+      </dict>
+      </plist>
+    XML
+    
+    uid = Etc.getuid
+    
+    # Bootout any stale registration.
+    system "/bin/launchctl", "bootout", "gui/#{uid}/org.openlogi.agent.service" rescue nil
+    
+    # Bootstrap the service.
+    system "/bin/launchctl", "bootstrap", "gui/#{uid}", (launch_agents/"org.openlogi.agent.service.plist").to_s rescue nil
+    
+    # Kickstart it so it starts immediately.
+    system "/bin/launchctl", "kickstart", "gui/#{uid}/org.openlogi.agent.service" rescue nil
+  end
+
   def caveats
     <<~EOS
       OpenLogi was installed to:
