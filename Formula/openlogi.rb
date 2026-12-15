@@ -19,14 +19,8 @@ class Openlogi < Formula
   sha256 "1a7af29768db875ec28836ef7de133bdff893d6709e25f38a1f47562b2dac511"
   license "MIT"
 
-  # The Rust toolchain that compiles the app. Declared so Homebrew puts
-  # cargo/rustc on the build PATH; the workspace's MSRV (1.99, edition 2024)
-  # is satisfied by current stable.
-  depends_on "rust" => :build
-
-  # `cargo bundle` (cargo-bundle) wraps the GUI binary in the .app skeleton.
   depends_on "cargo-bundle" => :build
-
+  depends_on "rust" => :build
   depends_on macos: :ventura
 
   # The build fetches crate dependencies from crates.io and GitHub. Newer
@@ -59,13 +53,23 @@ class Openlogi < Formula
     # them (openlogi_core::brand + info_plist). cargo-bundle already writes the
     # identity keys from the manifest, so these Set the values it would;
     # LSMinimumSystemVersion and the URL type are absent and get Added.
-    plist_set plist, "CFBundleIdentifier", "org.openlogi.openlogi"
-    plist_set plist, "CFBundleName", "OpenLogi"
-    plist_set plist, "CFBundleDisplayName", "OpenLogi"
-    plist_set plist, "NSCameraUsageDescription",
-               "OpenLogi previews your Logitech webcam locally. Video never leaves your Mac."
-    plist_add plist, "LSMinimumSystemVersion", "13.0"
-    plist_add_url_type plist
+    system "/usr/libexec/PlistBuddy", "-c", "Set :CFBundleIdentifier org.openlogi.openlogi", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Set :CFBundleName OpenLogi", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Set :CFBundleDisplayName OpenLogi", plist
+    system "/usr/libexec/PlistBuddy", "-c",
+           "Set :NSCameraUsageDescription OpenLogi previews your Logitech webcam locally. Video never leaves your Mac.", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :LSMinimumSystemVersion string 13.0", plist
+
+    # The openlogi:// URL type cargo-bundle writes only from a metadata table
+    # this manifest does not carry.
+    system "/usr/libexec/PlistBuddy", "-c", <<~CMD, plist
+      Add :CFBundleURLTypes array
+      Add :CFBundleURLTypes:0 dict
+      Add :CFBundleURLTypes:0:CFBundleURLName string OpenLogi
+      Add :CFBundleURLTypes:0:CFBundleTypeRole string Viewer
+      Add :CFBundleURLTypes:0:CFBundleURLSchemes array
+      Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string openlogi
+    CMD
 
     # The CLI rides inside the bundle beside the GUI.
     cp buildpath/"target/release/openlogi", contents/"MacOS/openlogi"
@@ -113,29 +117,6 @@ class Openlogi < Formula
 
     # The CLI binary rides inside the app bundle; expose it on PATH too.
     bin.install_symlink prefix/"Applications/OpenLogi.app/Contents/MacOS/openlogi"
-  end
-
-  # Set a string key in a plist that already exists.
-  def plist_set(plist, key, value)
-    system "/usr/libexec/PlistBuddy", "-c", "Set :#{key} #{value}", plist
-  end
-
-  # Add a string key that cargo-bundle did not write.
-  def plist_add(plist, key, value)
-    system "/usr/libexec/PlistBuddy", "-c", "Add :#{key} string #{value}", plist
-  end
-
-  # The openlogi:// URL type cargo-bundle writes only from a metadata table
-  # this manifest does not carry.
-  def plist_add_url_type(plist)
-    system "/usr/libexec/PlistBuddy", "-c", <<~CMD, plist
-      Add :CFBundleURLTypes array
-      Add :CFBundleURLTypes:0 dict
-      Add :CFBundleURLTypes:0:CFBundleURLName string OpenLogi
-      Add :CFBundleURLTypes:0:CFBundleTypeRole string Viewer
-      Add :CFBundleURLTypes:0:CFBundleURLSchemes array
-      Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string openlogi
-    CMD
   end
 
   def embed_helper(contents, name, executable, bundle_id)
