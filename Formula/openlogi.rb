@@ -15,8 +15,8 @@
 class Openlogi < Formula
   desc "Local-first alternative to Logitech Options+ for Logitech HID++ devices"
   homepage "https://github.com/yecho/OpenLogi"
-  url "https://github.com/yecho/OpenLogi/archive/refs/tags/v0.8.20.tar.gz"
-  sha256 "cb4541ff0a454a501bf1235ff23d555a59dcc5606846c9613cd0ded7a7019d75"
+  url "https://github.com/yecho/OpenLogi/archive/refs/tags/v0.8.21.tar.gz"
+  sha256 "1a7af29768db875ec28836ef7de133bdff893d6709e25f38a1f47562b2dac511"
   license "MIT"
 
   # The Rust toolchain that compiles the app. Declared so Homebrew puts
