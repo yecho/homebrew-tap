@@ -29,6 +29,11 @@ class Openlogi < Formula
   allow_network_access! :build
 
   def install
+    # Disable competing Logitech software that would conflict with OpenLogi's
+    # HID++ device access. Both Logi Options+ and G HUB run background daemons
+    # that grab the same devices OpenLogi needs.
+    disable_competing_logitech_software
+
     # The four release binaries the bundle carries: the GUI, the CLI, and the
     # agent and overlay that ride along as nested login-item helpers.
     system "cargo", "build", "--locked", "--release",
@@ -74,6 +79,11 @@ class Openlogi < Formula
     # The CLI rides inside the bundle beside the GUI.
     cp buildpath/"target/release/openlogi", contents/"MacOS/openlogi"
 
+    # Bundle the device asset registry so the GUI has images for all known
+    # devices without needing a network fetch on first launch.
+    system buildpath/"target/release/openlogi", "assets", "sync",
+           "--output", contents/"Resources/assets"
+
     # The agent and overlay as nested login-item helpers. Each is its own TCC
     # responsible process, launched by the GUI through LaunchServices.
     embed_helper contents, "Agent", "openlogi-agent", "org.openlogi.agent"
@@ -117,6 +127,27 @@ class Openlogi < Formula
 
     # The CLI binary rides inside the app bundle; expose it on PATH too.
     bin.install_symlink prefix/"Applications/OpenLogi.app/Contents/MacOS/openlogi"
+  end
+
+  # Disable Logi Options+ and G HUB services/processes that would conflict
+  # with OpenLogi's HID++ device access. Both run background daemons that
+  # grab the same devices. Best-effort: if the software isn't installed,
+  # the unload commands fail silently.
+  def disable_competing_logitech_software
+    # Logi Options+ (lghub_agent, logioptionsd, etc.)
+    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchDaemons/com.logitech.GHUB.agent.plist"], print_stderr: false
+    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchAgents/com.logitech.GHUB.plist"], print_stderr: false
+    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchDaemons/com.logitech.logioptions.plist"], print_stderr: false
+    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchAgents/com.logitech.logioptions.plist"], print_stderr: false
+
+    # G HUB (lghub, lghub_agent)
+    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchAgents/com.logitech.ghub.plist"], print_stderr: false
+    system_command "/bin/launchctl", args: ["unload", "-w", "/Library/LaunchDaemons/com.logitech.ghub.plist"], print_stderr: false
+
+    # Kill any running processes (best-effort).
+    system_command "/usr/bin/pkill", args: ["-f", "lghub"], print_stderr: false
+    system_command "/usr/bin/pkill", args: ["-f", "logioptions"], print_stderr: false
+    system_command "/usr/bin/pkill", args: ["-f", "Logi\ Options"], print_stderr: false
   end
 
   def embed_helper(contents, name, executable, bundle_id)
