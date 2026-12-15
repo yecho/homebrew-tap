@@ -59,7 +59,7 @@ class Openlogi < Formula
     system "/usr/libexec/PlistBuddy", "-c", "Set :CFBundleName OpenLogi", plist
     system "/usr/libexec/PlistBuddy", "-c", "Set :CFBundleDisplayName OpenLogi", plist
     cam_desc = "OpenLogi previews your Logitech webcam locally. Video never leaves your Mac."
-    system "/usr/libexec/PlistBuddy", "-c", "Set :NSCameraUsageDescription #{cam_desc}", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :NSCameraUsageDescription string #{cam_desc}", plist
     system "/usr/libexec/PlistBuddy", "-c", "Add :LSMinimumSystemVersion string 13.0", plist
 
     # The openlogi:// URL type cargo-bundle writes only from a metadata table
