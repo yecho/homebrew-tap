@@ -22,12 +22,13 @@ class Openlogi < Formula
   # compiles GPUI's Metal shaders, and the icon step needs Xcode 26+'s actool.
   # Command Line Tools alone are not enough.
   depends_on xcode: :build
-  depends_on macos: :ventura
 
   # `cargo xtask macos bundle` shells out to `cargo bundle` (cargo-bundle) to
   # wrap the GUI binary; without it on PATH the bundler installs it itself,
   # which needs a writable cargo home. A declared dependency avoids that.
   depends_on "cargo-bundle" => :build
+
+  depends_on macos: :ventura
 
   # The build fetches crate dependencies from crates.io and GitHub. Newer
   # Homebrew allows this by default; the explicit declaration keeps it working
