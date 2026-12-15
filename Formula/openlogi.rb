@@ -24,15 +24,15 @@ class Openlogi < Formula
   depends_on xcode: :build
   depends_on macos: :ventura
 
-  # The build fetches crate dependencies from crates.io and GitHub. Newer
-  # Homebrew allows this by default; the explicit declaration keeps it working
-  # on versions that deny network in the build sandbox.
-  allow_network_access! :build
-
   # `cargo xtask macos bundle` shells out to `cargo bundle` (cargo-bundle) to
   # wrap the GUI binary; without it on PATH the bundler installs it itself,
   # which needs a writable cargo home. A declared dependency avoids that.
   depends_on "cargo-bundle" => :build
+
+  # The build fetches crate dependencies from crates.io and GitHub. Newer
+  # Homebrew allows this by default; the explicit declaration keeps it working
+  # on versions that deny network in the build sandbox.
+  allow_network_access! :build
 
   def install
     # Build the app bundle with the project's own bundler. It builds the four
