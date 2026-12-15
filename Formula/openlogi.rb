@@ -19,6 +19,11 @@ class Openlogi < Formula
   sha256 "cb4541ff0a454a501bf1235ff23d555a59dcc5606846c9613cd0ded7a7019d75"
   license "MIT"
 
+  # The Rust toolchain that compiles the app. Declared so Homebrew puts
+  # cargo/rustc on the build PATH; the workspace's MSRV (1.99, edition 2024)
+  # is satisfied by current stable.
+  depends_on "rust" => :build
+
   # `cargo bundle` (cargo-bundle) wraps the GUI binary in the .app skeleton.
   depends_on "cargo-bundle" => :build
 
