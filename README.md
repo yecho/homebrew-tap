@@ -5,57 +5,59 @@ Personal Homebrew tap for OpenLogi and other projects.
 ## Installation
 
 ```bash
-# Add the tap
 brew tap yecho/tap
-
-# Install OpenLogi (builds from source)
 brew install yecho/tap/openlogi
 ```
 
-**Note**: This formula builds OpenLogi from source using Rust/Cargo. The build may take several minutes on first install.
+**This formula builds OpenLogi from source** with Rust/Cargo. There are no
+pre-built binaries to download, so nothing trips macOS Gatekeeper — the
+binaries are compiled on your own machine. The first build takes several
+minutes.
 
-## Available Packages
+### Prerequisites
 
-### Formulas
+- **Full Xcode** (with the Metal Toolchain component), not just the Command
+  Line Tools. The GUI compiles GPUI's Metal shaders, and the icon step needs
+  Xcode 26+'s `actool`.
+- A Rust toolchain (Homebrew installs `rust` automatically as a build
+  dependency if you don't have one).
 
-- **openlogi** — Lightweight, local-first alternative to Logitech Options+ for Logitech HID++ devices (builds from source)
+## What gets installed
+
+- `OpenLogi.app` at `#{prefix}/Applications/OpenLogi.app` — the GUI, with the
+  background agent and the Actions Ring overlay nested inside as login-item
+  helpers, and the `openlogi` CLI in `Contents/MacOS`.
+- `openlogi` symlinked into `#{prefix}/bin`.
+
+## After installation
+
+Launch the app once. On first launch it registers its background agent as a
+login item and asks for the permissions it needs:
+
+- **Accessibility** — remapping buttons
+- **Input Monitoring** — reading device events
+
+Configuration lives in `~/.config/openlogi/config.toml`.
 
 ## Updating
 
 ```bash
-# Update the tap
 brew update
-
-# Upgrade OpenLogi (will rebuild)
-brew upgrade yecho/tap/openlogi
+brew upgrade yecho/tap/openlogi   # rebuilds from source
 ```
 
 ## Uninstalling
 
 ```bash
-# Remove OpenLogi
 brew uninstall openlogi
-
-# Remove the tap (optional)
-brew untap yecho/tap
+brew untap yecho/tap              # optional
 ```
-
-## What Gets Installed
-
-- **OpenLogi.app** — GUI application at `#{prefix}/OpenLogi.app`
-- **openlogi-agent** — Background agent for device detection
-- **openlogi-overlay** — On-screen overlay for actions
-
-## After Installation
-
-1. Start the agent: `openlogi-agent`
-2. Launch the GUI: `open /opt/homebrew/OpenLogi.app`
-3. Grant permissions when macOS asks (Accessibility, Input Monitoring)
 
 ## About
 
 This is a personal Homebrew tap maintained by [@yecho](https://github.com/yecho).
 
-The formula builds OpenLogi from source to avoid macOS Gatekeeper/security prompts that can occur with pre-built binaries.
-
-For OpenLogi documentation, visit the [main repository](https://github.com/AprilNEA/OpenLogi).
+The formula builds from the [yecho/OpenLogi](https://github.com/yecho/OpenLogi)
+fork, which carries additional features (spotlight/gesture support and more)
+on top of upstream. For upstream documentation, see the
+[main repository](https://github.com/AprilNEA/OpenLogi).
