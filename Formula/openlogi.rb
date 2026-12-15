@@ -134,20 +134,18 @@ class Openlogi < Formula
   # grab the same devices. Best-effort: if the software isn't installed,
   # the unload commands fail silently.
   def disable_competing_logitech_software
-    # Logi Options+ (lghub_agent, logioptionsd, etc.)
-    system "/bin/launchctl", "unload", "-w", "/Library/LaunchDaemons/com.logitech.GHUB.agent.plist" || true
-    system "/bin/launchctl", "unload", "-w", "/Library/LaunchAgents/com.logitech.GHUB.plist" || true
-    system "/bin/launchctl", "unload", "-w", "/Library/LaunchDaemons/com.logitech.logioptions.plist" || true
-    system "/bin/launchctl", "unload", "-w", "/Library/LaunchAgents/com.logitech.logioptions.plist" || true
-
-    # G HUB (lghub, lghub_agent)
-    system "/bin/launchctl", "unload", "-w", "/Library/LaunchAgents/com.logitech.ghub.plist" || true
-    system "/bin/launchctl", "unload", "-w", "/Library/LaunchDaemons/com.logitech.ghub.plist" || true
-
-    # Kill any running processes (best-effort).
-    system "/usr/bin/pkill", "-f", "lghub" || true
-    system "/usr/bin/pkill", "-f", "logioptions" || true
-    system "/usr/bin/pkill", "-f", "Logi Options" || true
+    # Unload launchd services (ignore failures if not present).
+    %w[
+      /Library/LaunchDaemons/com.logitech.GHUB.agent.plist
+      /Library/LaunchAgents/com.logitech.GHUB.plist
+      /Library/LaunchDaemons/com.logitech.logioptions.plist
+      /Library/LaunchAgents/com.logitech.logioptions.plist
+      /Library/LaunchAgents/com.logitech.ghub.plist
+      /Library/LaunchDaemons/com.logitech.ghub.plist
+    ].each do |plist|
+      next unless File.exist?(plist)
+      system "/bin/launchctl", "unload", "-w", plist
+    end
   end
 
   def embed_helper(contents, name, executable, bundle_id)
