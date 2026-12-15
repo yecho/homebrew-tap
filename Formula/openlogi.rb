@@ -82,7 +82,7 @@ class Openlogi < Formula
     # Bundle the device asset registry so the GUI has images for all known
     # devices without needing a network fetch on first launch.
     system buildpath/"target/release/openlogi", "assets", "sync",
-           "--output", contents/"Resources/assets"
+           "--out", contents/"Resources/assets"
 
     # The agent and overlay as nested login-item helpers. Each is its own TCC
     # responsible process, launched by the GUI through LaunchServices.
