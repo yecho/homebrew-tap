@@ -64,14 +64,12 @@ class Openlogi < Formula
 
     # The openlogi:// URL type cargo-bundle writes only from a metadata table
     # this manifest does not carry.
-    system "/usr/libexec/PlistBuddy", "-c", <<~CMD, plist
-      Add :CFBundleURLTypes array
-      Add :CFBundleURLTypes:0 dict
-      Add :CFBundleURLTypes:0:CFBundleURLName string OpenLogi
-      Add :CFBundleURLTypes:0:CFBundleTypeRole string Viewer
-      Add :CFBundleURLTypes:0:CFBundleURLSchemes array
-      Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string openlogi
-    CMD
+    system "/usr/libexec/PlistBuddy", "-c", "Add :CFBundleURLTypes array", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :CFBundleURLTypes:0 dict", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :CFBundleURLTypes:0:CFBundleURLName string OpenLogi", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :CFBundleURLTypes:0:CFBundleTypeRole string Viewer", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :CFBundleURLTypes:0:CFBundleURLSchemes array", plist
+    system "/usr/libexec/PlistBuddy", "-c", "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string openlogi", plist
 
     # The CLI rides inside the bundle beside the GUI.
     cp buildpath/"target/release/openlogi", contents/"MacOS/openlogi"
