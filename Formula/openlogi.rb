@@ -85,7 +85,7 @@ class Openlogi < Formula
     # a clean quit (exit 0) stays down.
     launch_agents = contents/"Library/LaunchAgents"
     mkdir_p launch_agents
-    write launch_agents/"org.openlogi.agent.service.plist", <<~XML
+    (launch_agents/"org.openlogi.agent.service.plist").write <<~XML
       <?xml version="1.0" encoding="UTF-8"?>
       <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTD/PropertyList-1.0.dtd">
       <plist version="1.0">
@@ -124,7 +124,7 @@ class Openlogi < Formula
     mkdir_p helper/"Contents/MacOS"
     cp "#{buildpath}/target/release/#{executable}",
        helper/"Contents/MacOS/#{executable}"
-    write helper/"Contents/Info.plist", <<~XML
+    (helper/"Contents/Info.plist").write <<~XML
       <?xml version="1.0" encoding="UTF-8"?>
       <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTD/PropertyList-1.0.dtd">
       <plist version="1.0">
