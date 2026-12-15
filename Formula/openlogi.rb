@@ -15,8 +15,8 @@
 class Openlogi < Formula
   desc "Local-first alternative to Logitech Options+ for Logitech HID++ devices"
   homepage "https://github.com/yecho/OpenLogi"
-  url "https://github.com/yecho/OpenLogi/archive/refs/tags/v0.8.21.tar.gz"
-  sha256 "1a7af29768db875ec28836ef7de133bdff893d6709e25f38a1f47562b2dac511"
+  url "https://github.com/yecho/OpenLogi/archive/refs/tags/v0.9.1.tar.gz"
+  sha256 "586225b5f33220579033bde88c5eda4d13a4e4c41c6e039b2124b7e4bb1c4823"
   license "MIT"
 
   depends_on "cargo-bundle" => :build
