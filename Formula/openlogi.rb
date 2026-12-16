@@ -18,6 +18,7 @@ class Openlogi < Formula
   url "https://github.com/yecho/OpenLogi/archive/e0a8921b588bf9ea86704bcaa9180f9b736000ec.tar.gz"
   sha256 "a494c7f3b148fc26ee28f24ce95aa1ebc47e08a15387a0f9cf81d73ff9d389c0"
   license "MIT"
+  version "0.9.1-dev"
 
   depends_on "cargo-bundle" => :build
   depends_on "rust" => :build
